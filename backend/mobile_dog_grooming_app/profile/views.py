@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from appointment.models import Appointment
 from authentication.models import ApplicationUser
 from django.utils import timezone
-from rest_framework import permissions, status, viewsets
+from rest_framework import status, viewsets
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -36,7 +36,13 @@ class CustomerViewSet(viewsets.ModelViewSet):
             return Customer.objects.filter(id=self.request.user.customer.id) #type: ignore
         
         raise PermissionDenied("Not Authorized")
-
+    
+    def perform_update(self, serializer):
+        if isUserSuperAdminOrCustomer(self.request.user, serializer.instance.id):
+            serializer.save()
+        else:
+            raise PermissionDenied("Not Authorized")
+    
 class GroomerViewSet(viewsets.ModelViewSet):
     serializer_class = GroomerSerializer
     
@@ -47,6 +53,18 @@ class GroomerViewSet(viewsets.ModelViewSet):
             return Groomer.objects.filter(id=self.request.user.groomer.id) #type: ignore
         
         raise PermissionDenied("Not Authorized")
+    
+    def perform_create(self, serializer):
+        if self.request.user.is_authenticated and self.request.user.is_superuser:
+            serializer.save()
+        else:  
+            raise PermissionDenied("Not Authorized")
+            
+    def perform_update(self, serializer):
+        if isUserSuperAdminOrGroomer(self.request.user, serializer.instance.id):
+            serializer.save()
+        else:
+            raise PermissionDenied("Not Authorized")
 
 """ Gets all or one groomer's *public* information """
 class PublicGroomerViewSet(ReadOnlyModelViewSet):
@@ -174,11 +192,31 @@ class NoteViewSet(viewsets.ModelViewSet):
         raise PermissionDenied("Not Authorized")
             
     def perform_update(self, serializer):
-        if self.request.user.is_authenticated:
-            if isinstance(self.request.user, ApplicationUser):
-                if serializer.instance.groomer != self.request.user.groomer:
-                    raise PermissionDenied("You can't update a note you didn't write.")
-                else:
-                    serializer.save()
-                return
-        raise PermissionDenied("Not Authorized")
+        if isGroomer(self.request.user, serializer.instance.groomer.id):
+            serializer.save()
+        else:
+            raise PermissionDenied("Not Authorized")
+    
+def isGroomer(user, requiredId) -> bool:
+    if not user.is_authenticated:
+        return False
+    
+    return user.groomer.id == requiredId
+
+def isUserSuperAdminOrCustomer(user, requiredId) -> bool:
+    if not user.is_authenticated:
+        return False
+    
+    if user.is_superuser:
+        return True
+    
+    return user.customer.id == requiredId
+
+def isUserSuperAdminOrGroomer(user, requiredId) -> bool:
+    if not user.is_authenticated:
+        return False
+    
+    if user.is_superuser:
+        return True
+    
+    return user.groomer.id == requiredId
