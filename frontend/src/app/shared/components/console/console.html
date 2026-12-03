@@ -6,8 +6,8 @@
         @for(item of navItems(); track item.path) {
             <a
                 mat-list-item
-                [routerLink]="item.path",
-                routerLinkActive="active-link",>
+                [routerLink]="item.path"
+                routerLinkActive="active-link">
                 {{ item.label }}
             </a>
         }
