@@ -24,7 +24,8 @@ class AppointmentSerializer(serializers.ModelSerializer):
         many=True,
         queryset=Service.objects.all(),
         write_only=True,
-        source='services'
+        source='services',
+        allow_empty=False
     )
     services = ServiceSerializer(many=True, read_only=True)
 
