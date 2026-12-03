@@ -79,7 +79,7 @@ export class CustomerDetails implements OnInit {
                     this.bannerService.open(
                       'Customer account created, but unable to login',
                       {
-                        icon: 'error_icon',
+                        icon: 'error_outline',
                         error: true,
                         timeout: 10000
                       }
@@ -91,7 +91,7 @@ export class CustomerDetails implements OnInit {
                 this.bannerService.open(
                   'Unable to create customer at this time.',
                   {
-                    icon: 'error_icon',
+                    icon: 'error_outline',
                     error: true,
                     timeout: 10000
                   }
@@ -103,7 +103,7 @@ export class CustomerDetails implements OnInit {
             this.bannerService.open(
               'Unable to create customer at this time.',
               {
-                icon: 'error_icon',
+                icon: 'error_outline',
                 error: true,
                 timeout: 10000
               }
@@ -120,7 +120,7 @@ export class CustomerDetails implements OnInit {
             this.bannerService.open(
               'Unable to update customer at this time.',
               {
-                icon: 'error_icon',
+                icon: 'error_outline',
                 error: true,
                 timeout: 10000
               }
