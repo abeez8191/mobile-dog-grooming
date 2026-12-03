@@ -1,10 +1,9 @@
 import logging
+from profile.models import Customer, Groomer
 
-from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
-
-from profile.models import Customer, Groomer
+from rest_framework import serializers
 
 logger = logging.getLogger(__name__)
 
@@ -18,10 +17,12 @@ class ApplicationUserSerializer(serializers.ModelSerializer):
         model = User
         fields = ('pk', 'email', 'groomer','customer', 'password', 'groups', 'is_superuser', 'last_login', 'date_joined')
         read_only_fields = ('groups', 'is_superuser', 'last_login', 'date_joined')
+        extra_kwargs = {
+            'password': {'write_only': True}
+        }
 
     def validate_password(self, value):
         # Runs all validators configured in settings.AUTH_PASSWORD_VALIDATORS
-        print(f"Validating password: {value}")
         validate_password(value)
         return value
 
