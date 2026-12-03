@@ -31,7 +31,6 @@ export class CustomerProfile implements OnInit {
     this.customerService.getCustomer(this.dataStore.customerId()!).subscribe({
       next: (customer) => {
         this.customer.set(customer);
-        console.log(customer);
       },
       error: (error) => console.log(error)
     });
