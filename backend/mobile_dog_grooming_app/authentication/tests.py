@@ -1,3 +1,174 @@
-from django.test import TestCase
+import base64
+from profile.models import Customer, Groomer
+
+from rest_framework import status
+from rest_framework.test import APITestCase
+
 
 # Create your tests here.
+class CustomerCreateAPIViewTestCase(APITestCase):
+    url = '/api/auth/create/customer/'
+    
+    @classmethod
+    def setUpTestData(cls) -> None:        
+        customers = Customer.objects.bulk_create([
+            Customer(
+                firstName= 'Test',
+                lastName='Customer',
+                street = '123 Main St',
+                city = 'Omaha',
+                state = 'NE',
+                zipCode = '68106',
+                email = 'test_customer@gmail.com',
+                phoneNumber = '',
+            )
+        ])
+        
+        cls.customer_id = customers[0].id
+            
+    def test_creating_new_customer_userId_should_return_true(self):          
+        customer_create_request = {
+            'email': 'test_email@gmail.com',
+            'password': 'uniquepassword756',
+            'customer': self.__class__.customer_id
+        }
+        
+        response = self.client.post(self.url, customer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        
+    def test_createing_customer_userId_with_same_id_as_already_exists_should_return_400(self):
+        customer_create_request = {
+            'email': 'test_email@gmail.com',
+            'password': 'uniquepassword756',
+            'customer': self.__class__.customer_id
+        }
+        
+        response = self.client.post(self.url, customer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        
+        customer2_create_request = {
+            'email': 'email_two@gmail.com',
+            'password': 'uniquepassword056',
+            'customer': self.__class__.customer_id
+        }
+        
+        response = self.client.post(self.url, customer2_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+    
+    def test_unable_to_delete_customer_using_url(self):
+        response = self.client.delete(f"{self.url}", format='json')
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        
+        response = self.client.delete(f"{self.url}{self.__class__.customer_id}/", format='json')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_creating_new_customer_userId_should_return_400_if_email_not_provided(self):          
+        customer_create_request = {
+            'password': 'uniquepassword756',
+            'customer': self.__class__.customer_id
+        }
+        
+        response = self.client.post(self.url, customer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        
+    def test_creating_new_customer_userId_should_return_400_if_password_not_provided(self):          
+        customer_create_request = {
+            'email': 'email_two@gmail.com',
+            'customer': self.__class__.customer_id
+        }
+        
+        response = self.client.post(self.url, customer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_creating_new_customer_userId_should_return_400_if_customer_not_provided(self):          
+        customer_create_request = {
+            'email': 'email_two@gmail.com',
+            'password': 'uniquepassword756',
+        }
+        
+        response = self.client.post(self.url, customer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        
+        
+class GroomerCreateAPIViewTestCase(APITestCase):
+    url = '/api/auth/create/customer/'
+        
+    @classmethod
+    def setUpTestData(cls) -> None:
+        groomer: Groomer = Groomer(
+            firstName = 'Test',
+            lastName = 'Groomer',
+            email = 'test_groomer@example.com',
+            phoneNumber = '1231231231',
+            availability = "{\"sun\": {\"start\": \"08:00\", \"end\": \"17:00\"}, \"timezone\": \"American/Chicago\"}",
+            biography =  'Something here', 
+            photo = base64.b64decode('YmFzZTY0ZGF0YQo='), 
+            photoData = 'data:image/png;base64'
+        )
+        
+        groomers = Groomer.objects.bulk_create([groomer])
+        
+        cls.groomer_id = groomers[0].id
+        
+    def test_creating_new_groomer_userId_should_return_true(self):          
+        groomer_create_request = {
+            'email': 'test_email@gmail.com',
+            'password': 'uniquepassword756',
+            'groomer': self.__class__.groomer_id
+        }
+        
+        response = self.client.post(self.url, groomer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        
+    def test_createing_groomer_userId_with_same_id_as_already_exists_should_return_400(self):
+        groomer_create_request = {
+            'email': 'test_email@gmail.com',
+            'password': 'uniquepassword756',
+            'groomer': self.__class__.groomer_id
+        }
+        
+        response = self.client.post(self.url, groomer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        
+        groomer2_create_request = {
+            'email': 'email_two@gmail.com',
+            'password': 'uniquepassword056',
+            'groomer': self.__class__.groomer_id
+        }
+        
+        response = self.client.post(self.url, groomer2_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+    
+    def test_unable_to_delete_groomer_using_url(self):
+        response = self.client.delete(f"{self.url}", format='json')
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        
+        response = self.client.delete(f"{self.url}{self.__class__.groomer_id}/", format='json')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_creating_new_groomer_userId_should_return_400_if_email_not_provided(self):          
+        groomer_create_request = {
+            'password': 'uniquepassword756',
+            'groomer': self.__class__.groomer_id
+        }
+        
+        response = self.client.post(self.url, groomer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        
+    def test_creating_new_groomer_userId_should_return_400_if_password_not_provided(self):          
+        groomer_create_request = {
+            'email': 'email_two@gmail.com',
+            'groomer': self.__class__.groomer_id
+        }
+        
+        response = self.client.post(self.url, groomer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_creating_new_groomer_userId_should_return_400_if_groomer_not_provided(self):          
+        groomer_create_request = {
+            'email': 'email_two@gmail.com',
+            'password': 'uniquepassword756',
+        }
+        
+        response = self.client.post(self.url, groomer_create_request, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
