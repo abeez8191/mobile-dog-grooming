@@ -1,4 +1,8 @@
 name: Docker Build on Push
+
+permissions:
+  contents: read
+
 on: 
   pull_request:
     paths:
