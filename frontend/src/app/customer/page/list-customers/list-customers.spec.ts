@@ -5,11 +5,13 @@ import { vi } from 'vitest';
 import { ListCustomers } from './list-customers';
 import { CustomerService } from '../../service/customer-service';
 import { Customer } from 'src/app/customer/model/customer.model';
+import { BannerService } from 'src/app/shared/components/banner/banner.service';
 
 describe('ListCustomers', () => {
   let component: ListCustomers;
   let fixture: ComponentFixture<ListCustomers>;
   let mockCustomerService: { getCustomers: ReturnType<typeof vi.fn> };
+  let mockBannerService: { open: ReturnType<typeof vi.fn> };
 
   const mockCustomers: Customer[] = [
     {
@@ -45,10 +47,15 @@ describe('ListCustomers', () => {
       getCustomers: vi.fn().mockReturnValue(of(mockCustomers)),
     };
 
+    mockBannerService = {
+      open: vi.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [ListCustomers],
       providers: [
         { provide: CustomerService, useValue: mockCustomerService },
+        { provide: BannerService, useValue: mockBannerService },
       ],
     }).compileComponents();
 
@@ -64,30 +71,45 @@ describe('ListCustomers', () => {
     expect(component.customerList()).toEqual([]);
   });
 
-  it('should fetch customers on init and update the customerList signal', () => {
-    fixture.detectChanges();
+  describe('ngOnInit', () => {
+    it('should fetch customers and update the customerList signal', () => {
+      fixture.detectChanges();
 
-    expect(mockCustomerService.getCustomers).toHaveBeenCalledTimes(1);
-    expect(component.customerList()).toEqual(mockCustomers);
-    expect(component.customerList()[0].firstName).toBe('Alice');
-    expect(component.customerList()[1].lastName).toBe('Smith');
-  });
+      expect(mockCustomerService.getCustomers).toHaveBeenCalledTimes(1);
+      expect(component.customerList()).toEqual(mockCustomers);
+      expect(component.customerList()[0].firstName).toBe('Alice');
+      expect(component.customerList()[1].lastName).toBe('Smith');
+      expect(mockBannerService.open).not.toHaveBeenCalled();
+    });
 
-  it('should keep customerList empty if getCustomers returns an empty array', () => {
-    mockCustomerService.getCustomers.mockReturnValue(of([]));
+    it('should keep customerList empty if getCustomers returns an empty array', () => {
+      mockCustomerService.getCustomers.mockReturnValue(of([]));
 
-    fixture.detectChanges();
+      fixture.detectChanges();
 
-    expect(mockCustomerService.getCustomers).toHaveBeenCalledTimes(1);
-    expect(component.customerList()).toEqual([]);
-  });
+      expect(mockCustomerService.getCustomers).toHaveBeenCalledTimes(1);
+      expect(component.customerList()).toEqual([]);
+      expect(mockBannerService.open).not.toHaveBeenCalled();
+    });
 
-  it('should keep customerList empty if getCustomers fails', () => {
-    mockCustomerService.getCustomers.mockReturnValue(
-      throwError(() => new Error('Network error'))
-    );
+    it('should keep customerList empty and open a warning banner when getCustomers fails', () => {
+      mockCustomerService.getCustomers.mockReturnValue(
+        throwError(() => new Error('Network error'))
+      );
 
-    expect(() => fixture.detectChanges()).not.toThrow();
-    expect(component.customerList()).toEqual([]);
+      fixture.detectChanges();
+
+      expect(mockCustomerService.getCustomers).toHaveBeenCalledTimes(1);
+      expect(component.customerList()).toEqual([]);
+      expect(mockBannerService.open).toHaveBeenCalledTimes(1);
+      expect(mockBannerService.open).toHaveBeenCalledWith(
+        'Unable to fetch customers at this moment. Please try again later.',
+        {
+          icon: 'warning_outline',
+          warning: true,
+          timeout: 10000,
+        }
+      );
+    });
   });
 });
