@@ -4,6 +4,7 @@ from rest_framework import viewsets
 from rest_framework.exceptions import PermissionDenied
 
 from .models import Appointment, Service
+from .permissions import IsAdminForDestructiveMethods
 from .serializers import AppointmentSerializer, ServiceSerializer
 
 
@@ -11,6 +12,7 @@ from .serializers import AppointmentSerializer, ServiceSerializer
 class ServiceViewSet(viewsets.ModelViewSet):
     queryset = Service.objects.all()
     serializer_class = ServiceSerializer
+    permission_classes = [IsAdminForDestructiveMethods]
 
 class AppointmentViewSet(viewsets.ModelViewSet):
     serializer_class = AppointmentSerializer
@@ -43,7 +45,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             raise PermissionDenied("Not Authorized")
 
     def perform_create(self, serializer):
-        if self.request.user.is_authenticated:
+        if self.request.user.is_authenticated:          
             if isinstance(self.request.user, ApplicationUser):
                 if self.request.user.customer is not None:
                     serializer.save(customer=self.request.user.customer)
