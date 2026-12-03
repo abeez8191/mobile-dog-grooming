@@ -88,9 +88,7 @@ describe('SelectGroomer', () => {
       expect(bannerServiceMock.open).toHaveBeenCalledWith(
         'Unable to retrieve available groomers. Please try again later.',
         {
-          icon: 'warning_outline',
-          warning: true,
-          timeout: 10000,
+          type: 'warning'
         }
       );
     });

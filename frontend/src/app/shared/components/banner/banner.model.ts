@@ -12,6 +12,7 @@ export interface BannerConfig {
   error?: boolean;
   warning?: boolean;
   timeout?: number;
+  type?: 'error' | 'warning' | '';
 }
 
 export class BannerRef {

@@ -298,9 +298,7 @@ describe('GroomerDetails', () => {
       expect(bannerServiceMock.open).toHaveBeenCalledWith(
         'Unable to create groomer account',
         {
-          icon: 'error_outline',
-          error: true,
-          timeout: 10000,
+          type: 'error'
         }
       );
       expect(routerMock.navigate).not.toHaveBeenCalled();
@@ -344,9 +342,7 @@ describe('GroomerDetails', () => {
       expect(bannerServiceMock.open).toHaveBeenCalledWith(
         'Unable to update groomer',
         {
-          icon: 'error_outline',
-          error: true,
-          timeout: 10000,
+          type: 'error'
         }
       );
       expect(routerMock.navigate).not.toHaveBeenCalled();

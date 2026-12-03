@@ -36,9 +36,7 @@ export class SelectServices implements OnInit{
       error: (error) => {
         this.bannerService.open('Unable to fetch available services. Please try again later.'),
         {
-          icon: 'error_outline',
-          error: true,
-          timeout: 10000
+          type: 'error'
         }
       }
     });
@@ -62,9 +60,7 @@ export class SelectServices implements OnInit{
     }
     else {
       this.bannerService.open("Please select a service before continuing.", {
-        icon: 'warning_outlined',
-        warning: true,
-        timeout: 10000
+        type: 'warning'
       });
     }
   }

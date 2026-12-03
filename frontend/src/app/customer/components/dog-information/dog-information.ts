@@ -61,9 +61,7 @@ export class DogInformation implements OnInit{
       this.bannerService.open(
         'Information missing. Please make sure you filled out all the form',
         {
-          icon: 'warning_outline',
-          warning: true,
-          timeout: 10000
+          type: 'warning'
         }
       )
     }

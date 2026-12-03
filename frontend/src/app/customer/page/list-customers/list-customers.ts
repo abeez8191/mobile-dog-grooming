@@ -23,9 +23,7 @@ export class ListCustomers implements OnInit{
       error: (error) => {
         this.bannerService.open('Unable to fetch customers at this moment. Please try again later.',
           {
-            icon: 'warning_outline',
-            warning: true,
-            timeout: 10000
+          type: 'warning'
         });
       }
     });

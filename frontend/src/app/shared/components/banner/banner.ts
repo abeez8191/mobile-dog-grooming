@@ -35,14 +35,12 @@ export class Banner {
 
   /** Declarative inputs (used when useService is false). */
   readonly open = model<boolean>(true);
-  readonly icon = input<string>();
   readonly primaryActionLabel = input<string>();
   readonly secondaryActionLabel = input<string>();
   readonly dismissOnAction = input(true, { transform: booleanAttribute });
   readonly elevated = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>('Notification banner');
-  readonly error = input(false, { transform: booleanAttribute });
-  readonly warning = input(false, { transform: booleanAttribute });
+  readonly type = input<'error'|'warning'|''>('');
   
   readonly primaryAction = output<void>();
   readonly secondaryAction = output<void>();
@@ -56,7 +54,13 @@ export class Banner {
   );
 
   protected readonly resolvedIcon = computed(
-    () => this.serviceBanner()?.config.icon ?? this.icon()
+    () => {
+      switch(this.resolvedType()) {
+        case "error": return "error_outline";
+        case "warning": return "warning";
+        case "": return ""
+      }
+    }
   );
 
   protected readonly resolvedPrimaryLabel = computed(
@@ -80,11 +84,15 @@ export class Banner {
   )
 
   protected readonly resolvedError = computed(
-    () => this.serviceBanner()?.config.error ?? this.error()
+    () => this.resolvedType() === 'error'
   )
 
   protected readonly resolvedWarning = computed(
-    () => this.serviceBanner()?.config.warning ?? this.warning()
+    () => this.resolvedType() === 'warning'
+  )
+
+  protected readonly resolvedType = computed(
+    () => this.serviceBanner()?.config.type ?? this.type()
   )
 
   protected onPrimaryAction(): void {

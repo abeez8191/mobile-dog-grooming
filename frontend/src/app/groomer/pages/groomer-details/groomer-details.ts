@@ -124,9 +124,7 @@ export class GroomerDetails implements OnInit{
           this.bannerService.open(
             'Unable to update groomer',
             {
-              icon: 'error_outline',
-              error: true,
-              timeout: 10000
+              type: 'error'
             }
           );
         }
@@ -151,9 +149,7 @@ export class GroomerDetails implements OnInit{
           this.bannerService.open(
             'Unable to create groomer account',
             {
-              icon: 'error_outline',
-              error: true,
-              timeout: 10000
+              type: 'error'
             }
           );
         }

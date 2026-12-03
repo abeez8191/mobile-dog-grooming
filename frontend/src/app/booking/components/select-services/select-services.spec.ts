@@ -126,9 +126,7 @@ describe('SelectServices', () => {
       expect(mockBannerService.open).toHaveBeenCalledWith(
         'Please select a service before continuing.',
         {
-          icon: 'warning_outlined',
-          warning: true,
-          timeout: 10000,
+          type: 'warning'
         }
       );
     });

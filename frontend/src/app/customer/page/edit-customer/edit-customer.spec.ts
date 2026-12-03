@@ -144,9 +144,7 @@ describe('EditCustomer', () => {
       expect(mockBannerService.open).toHaveBeenCalledWith(
         'Missing information. Please enter all required fields and submit again.',
         {
-          icon: 'warning_outline',
-          warning: true,
-          timeout: 10000,
+          type: 'warning'
         }
       );
     });
@@ -162,9 +160,7 @@ describe('EditCustomer', () => {
       expect(mockBannerService.open).toHaveBeenCalledWith(
         'Not authorized to create a customer',
         {
-          icon: 'warning_outline',
-          warning: true,
-          timeout: 10000,
+          type: 'warning'
         }
       );
     });
@@ -180,9 +176,7 @@ describe('EditCustomer', () => {
       expect(mockBannerService.open).toHaveBeenCalledWith(
         'Unable to create new customers at this time. Please try again later.',
         {
-          icon: 'error_outline',
-          error: true,
-          timeout: 10000,
+          type: 'error'
         }
       );
     });
@@ -198,9 +192,7 @@ describe('EditCustomer', () => {
       expect(mockBannerService.open).toHaveBeenCalledWith(
         'Unknown error occured',
         {
-          icon: 'warning_outline',
-          warning: true,
-          timeout: 10000,
+          type: 'warning'
         }
       );
     });

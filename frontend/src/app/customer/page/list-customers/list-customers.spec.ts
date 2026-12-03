@@ -105,9 +105,7 @@ describe('ListCustomers', () => {
       expect(mockBannerService.open).toHaveBeenCalledWith(
         'Unable to fetch customers at this moment. Please try again later.',
         {
-          icon: 'warning_outline',
-          warning: true,
-          timeout: 10000,
+          type: 'warning'
         }
       );
     });

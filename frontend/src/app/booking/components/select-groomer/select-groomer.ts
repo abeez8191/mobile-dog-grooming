@@ -29,9 +29,7 @@ export class SelectGroomer implements OnInit {
         this.bannerService.open(
           'Unable to retrieve available groomers. Please try again later.',
           {
-            icon: 'warning_outline',
-            warning: true,
-            timeout: 10000
+            type: 'warning'
           }
         )
       }

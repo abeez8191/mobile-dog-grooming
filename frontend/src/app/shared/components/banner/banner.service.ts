@@ -36,8 +36,9 @@ export class BannerService {
     const ref = new BannerRef(() => this.dismiss());
     this.activeBannerSignal.set({ config, ref });
 
-    if( config.timeout ) {
-      this.timeoutRef.set(setTimeout(() => this.dismiss(), config.timeout));
+    const timeout = config.timeout ?? 10000;
+    if( timeout ) {
+      this.timeoutRef.set(setTimeout(() => this.dismiss(), timeout));
     }
 
     return ref;

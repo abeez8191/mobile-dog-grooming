@@ -98,9 +98,7 @@ export class Booking {
         this.bannerService.open(
           'Unable to book appointment at this time. Try again later.',
           {
-            icon: 'warning_outline', 
-            warning: true,
-            timeout: 10000
+            type: 'warning'
           }
         )
       }

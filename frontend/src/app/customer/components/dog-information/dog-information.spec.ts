@@ -141,9 +141,7 @@ describe('DogInformation', () => {
       expect(mockBannerService.open).toHaveBeenCalledWith(
         'Information missing. Please make sure you filled out all the form',
         {
-          icon: 'warning_outline',
-          warning: true,
-          timeout: 10000,
+          type: 'warning'
         }
       );
     });

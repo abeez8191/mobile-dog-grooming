@@ -26,9 +26,7 @@ export class CustomerAppointments implements OnInit{
         this.bannerService.open(
           'Unable to retrieve your appointments at this time.',
           {
-            icon: 'warning_outline',
-            warning: true,
-            timeout: 10000
+            type: 'warning'
           }
         )
       }
@@ -81,7 +79,9 @@ export class CustomerAppointments implements OnInit{
         this.appointments.update(snapshot => snapshot.filter(val => val.id !== id));
       },
       error: () => {
-        this.bannerService.open("Unable to delete appointment.", {icon: 'warning_outline', warning: true, timeout: 10000});
+        this.bannerService.open("Unable to delete appointment.", {
+          type: 'warning'
+        });
       }
     });
   }

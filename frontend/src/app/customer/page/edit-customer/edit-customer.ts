@@ -41,9 +41,7 @@ export class EditCustomer {
           this.bannerService.open(
             'Missing information. Please enter all required fields and submit again.',
             {
-              icon: 'warning_outline',
-              warning: true,
-              timeout: 10000
+              type: 'warning'
             }
           )
         }
@@ -51,9 +49,7 @@ export class EditCustomer {
           this.bannerService.open(
             'Not authorized to create a customer',
             {
-              icon: 'warning_outline',
-              warning: true,
-              timeout: 10000
+              type: 'warning'
             }
           )
         }
@@ -61,9 +57,7 @@ export class EditCustomer {
           this.bannerService.open(
             'Unable to create new customers at this time. Please try again later.',
             {
-              icon: 'error_outline',
-              error: true,
-              timeout: 10000
+              type: 'error'
             }
           )
         }
@@ -71,9 +65,7 @@ export class EditCustomer {
           this.bannerService.open(
             'Unknown error occured',
             {
-              icon: 'warning_outline',
-              warning: true,
-              timeout: 10000
+              type: 'warning'
             }
           );
         }

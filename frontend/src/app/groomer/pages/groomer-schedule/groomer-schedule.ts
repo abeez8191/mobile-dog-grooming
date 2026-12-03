@@ -53,9 +53,7 @@ export class GroomerSchedule implements OnInit{
         this.bannerService.open(
           'Unable to get your apppointments at this time. Try again later.',
           {
-            icon: 'warning_outline',
-            warning: true,
-            timeout: 10000
+            type: 'warning'
           }
         )
       }
