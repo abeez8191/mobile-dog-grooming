@@ -5,6 +5,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { AvailabilityDay } from '../availability-day/availability-day';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { BannerService } from 'src/app/shared/components/banner/banner.service';
 
 @Component({
   selector: 'app-select-time',
@@ -25,6 +26,7 @@ export class SelectTime implements OnInit {
   back: OutputEmitterRef<void> = output();
 
   groomerService = inject(GroomerService);
+  bannerService = inject(BannerService);
   
   isLoading = signal(true);
   availability: WritableSignal<AvailabilitySlots> = signal({});
@@ -35,6 +37,13 @@ export class SelectTime implements OnInit {
       next: (availability) => {
         this.isLoading.set(false);
         this.availability.set(availability);
+      },
+      error: (error) => {
+        this.bannerService.open('Unable to get availability times. Please try again later', {
+          icon: 'error_outline',
+          error: true,
+          timeout: 10000
+        })
       }
     });
   }

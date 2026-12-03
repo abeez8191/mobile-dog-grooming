@@ -32,6 +32,14 @@ export class SelectServices implements OnInit{
       next: (services: Service[]) => {
         this.isLoading.set(false);
         this.services.set(services);
+      },
+      error: (error) => {
+        this.bannerService.open('Unable to fetch available services. Please try again later.'),
+        {
+          icon: 'error_outline',
+          error: true,
+          timeout: 10000
+        }
       }
     });
   }
