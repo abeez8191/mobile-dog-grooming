@@ -5,7 +5,7 @@ Mobile Dog Grooming is a web application for the Dallas Dog Grooming company to 
 ## Installation
 Download the install file and execute it by running the following command
 ```bash
-curl -L https://github.com/abeez8191/mobile-dog-grooming/raw/refs/heads/main/install.sh | bash
+curl -L https://github.com/abeez8191/mobile-dog-grooming/raw/refs/heads/main/install.sh | sh
 ```
 
 ## Getting Started
