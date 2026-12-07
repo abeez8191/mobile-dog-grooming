@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres
+    container_name: mobile-dog-grooming-db
     volumes:
       - db_data:/var/lib/postgresql
     environment:
@@ -10,6 +11,7 @@ services:
   web:
     build: .
     image: mobile-dog-grooming-web:latest
+    container_name: mobile-dog-grooming-web
     ports:
       - "8000:80"
     environment:
