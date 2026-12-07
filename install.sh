@@ -1,64 +1,104 @@
-# curl -LJO https://github.com/abeez8191/mobile-dog-grooming/install.sh | bash
+#!/bin/sh
 
-getPassword() {
-    printf "Enter password: "
+## AI Info:
+# Used Gemini to improve existing install script
 
-    stty_orig=$(stty -g)
-    trap 'stty "$stty_orig"' EXIT INT TERM
+set -eu
 
-    stty -echo
-    read -r password
-    stty echo 
-    echo
-    printf "Confirm password: "
+REPO_URL="https://github.com/abeez8191/mobile-dog-grooming/archive/refs/heads/main.zip"
+ZIP_FILE="mobile-dog-grooming-main.zip"
+EXTRACT_DIR="mobile-dog-grooming-main"
+SERVICE_NAME="mobile-dog-grooming-web" # Match the service name in your docker-compose.yml
 
-    stty -echo
-    read -r confirmPassword
-    stty echo
-    echo
+err() {
+    printf "%s\n" "$*" >&2
+}
 
+# 1. Verify required tools before doing any work
+for cmd in curl unzip docker; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        err "Error: '$cmd' is not installed. Please install it before continuing."
+        [ "$cmd" = "docker" ] && err "https://docs.docker.com/engine/install/"
+        exit 1
+    fi
+done
+
+if ! docker compose version >/dev/null 2>&1; then
+    err "Error: 'docker compose' plugin is not available."
+    exit 1
+fi
+
+if [ ! -r /dev/tty ]; then
+    err "Error: No interactive terminal (/dev/tty) available for password input."
+    exit 1
+fi
+
+getPasswordFromTty() {
+    stty_orig=$(stty -g </dev/tty)
+    trap 'stty "$stty_orig" </dev/tty; exit 1' INT TERM
+    trap 'stty "$stty_orig" </dev/tty' EXIT
+
+    printf "Enter password: " >/dev/tty
+    stty -echo </dev/tty
+    read -r password </dev/tty || true
+    stty echo </dev/tty
+    printf "\n" >/dev/tty
+
+    printf "Confirm Password: " >/dev/tty
+    stty -echo </dev/tty
+    read -r confirmPassword </dev/tty || true
+    stty echo </dev/tty
+    printf "\n" >/dev/tty
+
+    stty "$stty_orig" </dev/tty
     trap - EXIT INT TERM
 }
 
-if [ ! -f "main.zip" ]; then
-    curl -LJO https://github.com/abeez8191/mobile-dog-grooming/archive/refs/heads/main.zip
-    if [ $? ne 0 ]; then
-        echo "Unable to download repository. Please download the zip from the URL below, manually move it to this folder, and run the command again." >&2
-        echo "https://github.com/abeez8191/mobile-dog-grooming/archive/refs/heads/main.zip" >&2
+# 2. Download with explicit output filename (-o)
+if [ ! -f "$ZIP_FILE" ]; then
+    if ! curl -fSL -o "$ZIP_FILE" "$REPO_URL"; then
+        rm -f "$ZIP_FILE"
+        err "Unable to download repository. Please download the zip from the URL below, manually move it to this folder as '$ZIP_FILE', and run the command again."
+        err "$REPO_URL"
         exit 1
     fi
 fi
 
-unzip mobile-dog-grooming-main.zip
+# 3. Overwrite without interactive prompts (-o)
+unzip -oq "$ZIP_FILE"
+cd "$EXTRACT_DIR"
 
-cd mobile-dog-grooming-main
+# 4. Build and start containers using Docker Compose directly
+docker compose build --progress quiet
+docker compose up -d --no-build
 
-if command -v docker >/dev/null 2>&1; then
-    docker build -t mobile-dog-grooming-web:latest --no-cache .
-    docker compose up -d --no-build
-    docker_name=`docker ps --format {{.Names}} | grep mobile-dog-grooming-main-web`
+# Wait briefly or verify container is running before exec
+docker compose exec "$SERVICE_NAME" python ../mobile_dog_grooming_app/manage.py migrate
 
-    docker exec -i $docker_name python ../mobile_dog_grooming_app/manage.py makemigrations
-    docker exec -i $docker_name python ../mobile_dog_grooming_app/manage.py migrate
-    read -p "Enter admin email: " email
-    
-    password=
-    confirmPassword=
+# 5. POSIX-compliant prompts
+email=""
+while [ -z "$email" ]; do
+    printf "Enter admin email: " >/dev/tty
+    read -r email </dev/tty
+done
 
-    getPassword
+password=""
+confirmPassword=""
+while true; do
+    getPasswordFromTty
+    if [ -z "$password" ]; then
+        printf "\nPassword cannot be empty. Try again.\n" >/dev/tty
+    elif [ "$password" != "$confirmPassword" ]; then
+        printf "\nPasswords do not match. Try again.\n" >/dev/tty
+    else
+        break
+    fi
+done
 
-    while [ "$password" != "$confirmPassword" ];do
-        echo
-        echo "Passwords do not match. Try again."
-        getPassword
-    done
+# 6. Pass password via environment variable without -i
+docker compose exec -e DJANGO_SUPERUSER_PASSWORD="$password" "$SERVICE_NAME" \
+    python ../mobile_dog_grooming_app/manage.py createsuperuser --noinput --email "$email"
 
-    docker exec -e DJANGO_SUPERUSER_PASSWORD="$password" -i $docker_name python ../mobile_dog_grooming_app/manage.py createsuperuser --noinput --email $email
-    docker exec -i $docker_name chown -R www-data:www-data /var/log/django
+docker compose exec "$SERVICE_NAME" chown -R www-data:www-data /var/log/django
 
-    echo "You can start the application by typing 'sh run.sh'"
-else
-    echo "Docker is not installed. Please install docker before continuing" >&2
-    echo "https://docs.docker.com/engine/install/" >&2
-    exit 1
-fi
+printf "\nInstallation complete. You can start the application by typing 'sh run.sh'\n"
